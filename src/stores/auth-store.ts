@@ -6,6 +6,12 @@ interface AuthStore {
   setAccessToken: (accessToken: string | null) => void;
 }
 
+const serverStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+};
+
 export const useAuthStore = create<AuthStore>()(
   persist(
     (set) => ({
@@ -14,7 +20,8 @@ export const useAuthStore = create<AuthStore>()(
     }),
     {
       name: "umcine-auth-store",
-      storage: createJSONStorage(() => localStorage),
+      // 서버에는 localStorage가 없어서, 서버에서는 아무것도 저장하지 않는 저장소를 써요.
+      storage: createJSONStorage(() => (typeof window === "undefined" ? serverStorage : localStorage)),
       partialize: (state) => ({ accessToken: state.accessToken }),
       // 서버에서는 localStorage가 없어서 브라우저에서 직접 불러와요. (providers.tsx)
       skipHydration: true,
